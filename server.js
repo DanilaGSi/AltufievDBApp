@@ -3,7 +3,16 @@ const sqlite3 = require('sqlite3').verbose();
 const path = require('path');
 
 const app = express();
-const db = new sqlite3.Database('./altufiev.db'); // Database file name
+const fs = require('fs');
+
+// Create 'data' directory if it doesn't exist (important for Docker volumes)
+const dataDir = path.join(__dirname, 'data');
+if (!fs.existsSync(dataDir)) {
+    fs.mkdirSync(dataDir);
+}
+
+const dbPath = path.join(dataDir, 'altufiev.db');
+const db = new sqlite3.Database(dbPath);
 
 // Initialize AltufievDBapp Table
 db.serialize(() => {
