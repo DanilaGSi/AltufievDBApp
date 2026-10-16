@@ -1,84 +1,348 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ru">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AltufievDBapp</title>
+    <title>Планировщик с Алёнушкой</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; padding: 40px; background-color: #f4f4f9; }
-        .container { background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 400px; }
-        .input-group { margin-bottom: 15px; }
-        label { display: block; margin-bottom: 5px; font-weight: bold; }
-        input { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 40px 20px;
+            background-color: #f4f4f9;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            box-sizing: border-box;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            width: 100%;
+            max-width: 440px;
+        }
+        h2 {
+            margin-top: 0;
+            margin-bottom: 24px;
+            color: #2c3e50;
+            text-align: center;
+            font-size: 24px;
+        }
+        .input-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #444;
+            font-size: 14px;
+        }
+        input[type="text"],
+        input[type="date"] {
+            width: 100%;
+            padding: 11px 12px;
+            border: 1px solid #dcdfe6;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+            font-family: inherit;
+            color: #333;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+        input[type="text"]:focus,
+        input[type="date"]:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(0, 123, 255, 0.15);
+        }
         
-        .btn-confirm { width: 100%; padding: 10px; background-color: #28a745; color: white; border: none; border-radius: 4px; cursor: pointer; margin-bottom: 10px; }
-        .btn-display { width: 100%; padding: 10px; background-color: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        .btn-confirm {
+            width: 100%;
+            padding: 12px;
+            background-color: #28a745;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn-confirm:hover {
+            background-color: #218838;
+        }
+        .btn-confirm:active {
+            transform: scale(0.99);
+        }
+
+        .btn-display {
+            width: 100%;
+            padding: 12px;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+        .btn-display:hover {
+            background-color: #0069d9;
+        }
+        .btn-display:active {
+            transform: scale(0.99);
+        }
 
         /* POPUP (MODAL) STYLES */
-        .modal { display: none; position: fixed; z-index: 1; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.5); }
-        .modal-content { background-color: white; margin: 15% auto; padding: 20px; border-radius: 8px; width: 80%; max-width: 500px; }
-        .close { float: right; font-size: 28px; cursor: pointer; }
-        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
-        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; }
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(2px);
+            overflow-y: auto;
+        }
+        .modal-content {
+            background-color: white;
+            margin: 60px auto;
+            padding: 25px 30px;
+            border-radius: 10px;
+            width: 90%;
+            max-width: 720px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            position: relative;
+        }
+        .close {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #888;
+            cursor: pointer;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+        .close:hover {
+            color: #222;
+        }
+        .modal h3 {
+            margin-top: 0;
+            margin-bottom: 20px;
+            color: #2c3e50;
+            font-size: 22px;
+            padding-right: 35px;
+        }
+        .table-responsive {
+            overflow-x: auto;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+        th, td {
+            border-bottom: 1px solid #eee;
+            padding: 12px 14px;
+            text-align: left;
+            font-size: 14px;
+        }
+        th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            border-bottom: 2px solid #dee2e6;
+        }
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+        tbody tr:hover {
+            background-color: #fafbfc;
+        }
+        .completed-row {
+            background-color: #f2fbf4 !important;
+        }
+        .completed-row .plan-text {
+            text-decoration: line-through;
+            color: #828a92;
+        }
+        .status-cell {
+            text-align: center;
+            white-space: nowrap;
+        }
+        .check-container {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            cursor: pointer;
+            font-size: 14px;
+            user-select: none;
+            color: #333;
+            font-weight: 500;
+        }
+        .check-container input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #28a745;
+        }
+        .empty-message {
+            text-align: center;
+            color: #777;
+            padding: 30px 0;
+            font-size: 15px;
+        }
     </style>
 </head>
 <body>
 
     <div class="container">
-        <h2>AltufievDBapp</h2>
+        <h2>Планировщик с Алёнушкой</h2>
         <form action="/confirm" method="POST">
             <div class="input-group">
-                <label>Write your name here</label>
-                <input type="text" name="name" required>
+                <label for="name">Ваше имя</label>
+                <input type="text" id="name" name="name" required placeholder="Введите ваше имя">
             </div>
             <div class="input-group">
-                <label>Write your plans here</label>
-                <input type="text" name="plan" required>
+                <label for="plan">Ваши планы</label>
+                <input type="text" id="plan" name="plan" required placeholder="Введите ваши планы">
             </div>
-            <button type="submit" class="btn-confirm">Submit</button>
+            <div class="input-group">
+                <label for="due_date">Дата выполнения</label>
+                <input type="date" id="due_date" name="due_date" required>
+            </div>
+            <button type="submit" class="btn-confirm">Сохранить</button>
         </form>
 
-        <!-- New Button -->
-        <button class="btn-display" onclick="showWishes()">Display all users and their plans</button>
+        <button class="btn-display" onclick="showWishes()">Показать все планы пользователей</button>
     </div>
 
-    <!-- The Popup Window (Modal) -->
+    <!-- Попап (модальное окно) -->
     <div id="wishModal" class="modal">
         <div class="modal-content">
-            <span class="close" onclick="closeModal()">&times;</span>
-            <h3>All users plans</h3>
+            <span class="close" onclick="closeModal()" title="Закрыть">&times;</span>
+            <h3>Все планы пользователей</h3>
             <div id="wishTableContainer">
-                <!-- Table will be inserted here by JavaScript -->
+                <!-- Таблица генерируется через JavaScript -->
             </div>
         </div>
     </div>
 
     <script>
-        async function showWishes() {
-            const response = await fetch('/wishes');
-            const data = await response.json();
-            
-            let html = `<table><tr><th>Name</th><th>Plan</th></tr>`;
-            data.forEach(row => {
-                html += `<tr><td>${row.name}</td><td>${row.plan}</td></tr>`;
-            });
-            html += `</table>`;
+        function escapeHtml(text) {
+            if (!text) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
 
-            document.getElementById('wishTableContainer').innerHTML = html;
-            document.getElementById('wishModal').style.display = "block";
+        async function showWishes() {
+            try {
+                const response = await fetch('/wishes');
+                if (!response.ok) {
+                    throw new Error('Ошибка сервера при получении данных');
+                }
+                const data = await response.json();
+                
+                const container = document.getElementById('wishTableContainer');
+                if (!data || data.length === 0) {
+                    container.innerHTML = '<div class="empty-message">Записей пока нет.</div>';
+                    document.getElementById('wishModal').style.display = "block";
+                    return;
+                }
+
+                let html = `
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Имя</th>
+                                <th>План</th>
+                                <th>Дата выполнения</th>
+                                <th style="text-align: center;">Выполнено</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+                
+                data.forEach(row => {
+                    const isDone = Boolean(row.completed);
+                    const rowClass = isDone ? 'completed-row' : '';
+                    const checkedAttr = isDone ? 'checked' : '';
+                    html += `
+                        <tr class="${rowClass}" id="row-${row.id}">
+                            <td>${escapeHtml(row.name)}</td>
+                            <td class="plan-text">${escapeHtml(row.plan)}</td>
+                            <td>${escapeHtml(row.due_date || '—')}</td>
+                            <td class="status-cell">
+                                <label class="check-container">
+                                    <input type="checkbox" onchange="toggleComplete(${row.id}, this.checked)" ${checkedAttr}>
+                                    <span>Выполнено</span>
+                                </label>
+                            </td>
+                        </tr>`;
+                });
+                
+                html += `
+                        </tbody>
+                    </table>
+                </div>`;
+
+                container.innerHTML = html;
+                document.getElementById('wishModal').style.display = "block";
+            } catch (err) {
+                alert('Не удалось загрузить записи: ' + err.message);
+            }
+        }
+
+        async function toggleComplete(id, isChecked) {
+            try {
+                const response = await fetch('/toggle-complete', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ id, completed: isChecked })
+                });
+
+                if (!response.ok) {
+                    throw new Error('Не удалось сохранить изменения');
+                }
+
+                const row = document.getElementById(`row-${id}`);
+                if (row) {
+                    if (isChecked) {
+                        row.classList.add('completed-row');
+                    } else {
+                        row.classList.remove('completed-row');
+                    }
+                }
+            } catch (err) {
+                alert('Ошибка при обновлении статуса: ' + err.message);
+            }
         }
 
         function closeModal() {
             document.getElementById('wishModal').style.display = "none";
         }
 
-        // Close popup if user clicks outside of the box
         window.onclick = function(event) {
             if (event.target == document.getElementById('wishModal')) {
                 closeModal();
             }
-        }
+        };
     </script>
 
 </body>
